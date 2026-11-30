@@ -3,7 +3,7 @@ name: Frontend CI/CD
 on:
   push:
     branches:
-      - main
+      - "feature/**"
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-cicd.yaml"
@@ -54,7 +54,7 @@ jobs:
         run: docker image inspect todo-frontend:latest
 
       - name: Install Vercel CLI
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: npm install --global vercel
 
       - name: Deploy to Vercel
