@@ -1,0 +1,91 @@
+name: Backend CI/CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-cicd.yaml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-cicd.yaml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: todo_app
+          POSTGRES_USER: todo_app
+          POSTGRES_PASSWORD: todo_app_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U todo_app -d todo_app"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: todo_app
+      DB_USERNAME: todo_app
+      DB_PASSWORD: todo_app_test_password
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Make Maven wrapper executable
+        run: chmod +x backend/mvnw
+
+      - name: Resolve Maven dependencies
+        working-directory: backend
+        run: ./mvnw dependency:go-offline
+
+      - name: Run backend tests
+        working-directory: backend
+        run: ./mvnw verify
+
+      - name: Build Docker image
+        run: docker build -t todo-backend:latest ./backend
+
+      - name: Validate Docker image
+        run: docker image inspect todo-backend:latest
+
+      - name: Install Vercel CLI
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npm install --global vercel
+
+      - name: Deploy backend to Vercel
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: backend
+        env:
+          VERCEL_TOKEN: ${{ secrets.BACKEND_VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.BACKEND_VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.BACKEND_VERCEL_PROJECT_ID }}
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
