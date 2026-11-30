@@ -58,7 +58,7 @@ jobs:
         run: npm install --global vercel
 
       - name: Deploy to Vercel
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.FRONTEND_VERCEL_TOKEN }}
