@@ -11,11 +11,9 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-            .allowedOrigins(
-                "http://localhost:5173",
-                "https://containerization-cicd-project.vercel.app",
-                "https://containerization-cicd-project-1l2ex1qiy-mohd-ismail.vercel.app"
-            )
+                .allowedOrigins(
+                        "http://localhost:5173",
+                        "https://containerization-cicd-project.vercel.app")
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("Content-Type")
                 .maxAge(3600);
