@@ -1,4 +1,4 @@
-
+                  
 # Stage 1: Build Spring Boot application
 FROM eclipse-temurin:21-jdk-alpine AS build
 
