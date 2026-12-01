@@ -62,7 +62,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: frontend
         env:
-          VERCEL_TOKEN: ${{ secrets.FRONTEND_VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.FRONTEND_VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.FRONTEND_VERCEL_PROJECT_ID }}
         run: |
