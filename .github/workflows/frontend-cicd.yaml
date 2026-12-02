@@ -55,7 +55,7 @@ jobs:
         run: docker image inspect todo-frontend:latest
 
   deploy:
-    runs-on: ubuntu_latest
+    runs-on: ubuntu-latest
 
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
 
