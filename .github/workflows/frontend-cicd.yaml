@@ -54,7 +54,7 @@ jobs:
       - name: Validate Docker image
         run: docker image inspect todo-frontend:latest
 
-    deploy:
+  deploy:
     runs-on: ubuntu-latest
 
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
