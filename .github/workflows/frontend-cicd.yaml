@@ -54,18 +54,19 @@ jobs:
       - name: Validate Docker image
         run: docker image inspect todo-frontend:latest
 
-  deploy:
+    deploy:
     runs-on: ubuntu-latest
 
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Install Vercel CLI
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: npm install --global vercel
 
       - name: Deploy to Vercel
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.FRONTEND_VERCEL_ORG_ID }}
