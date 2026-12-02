@@ -1,25 +1,21 @@
-                  
-# Stage 1: Build Spring Boot application
-FROM eclipse-temurin:21-jdk-alpine AS build
+# Stage 1: Build
+FROM maven:3.9-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /app
 
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
-
-RUN chmod +x mvnw
-RUN ./mvnw dependency:go-offline
+COPY pom.xml ./
+RUN mvn dependency:go-offline
 
 COPY src ./src
+RUN mvn package -DskipTests
 
-RUN ./mvnw clean package -DskipTests
-
-
-# Stage 2: Run application
+# Stage 2: Run
 FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=builder /app/target/*.jar app.jar
 
-ENTRYPOINT ["sh", "-c", "java -jar app.jar --server.port=${PORT:-8080}"]
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
